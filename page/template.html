@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Light in Context</title>
+<meta name="description" content="Paste any text. Every word the public LIGHT dictionary already holds shows up in the margin with the dictionary line it is remembered by. Runs on your device, offline, no model, no network.">
+<meta name="theme-color" content="#02070c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/*HOUSE_CSS*/
+.lc{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:820px){.lc{grid-template-columns:1fr}}
+.pane{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(2,7,12,.6);min-height:150px;max-height:440px;overflow:auto}
+.pane h4{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.passage{white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.75 var(--sans);color:var(--soft)}
+mark.hit{background:rgba(73,232,200,.13);color:var(--ink);border-bottom:1px solid var(--cyan);padding:0 1px;border-radius:3px;cursor:pointer}
+mark.hit.first{background:rgba(255,207,106,.16);border-bottom-color:var(--gold)}
+mark.hit.on,.mrow.on{outline:2px solid var(--cyan);outline-offset:1px}
+.mrow{border-top:1px solid var(--line2);padding:9px 6px;cursor:pointer;border-radius:6px}
+.mrow:first-of-type{border-top:0}
+.mrow b{font:600 14px var(--mono);color:var(--cyan)}
+.mrow .df{font:500 11px var(--mono);color:var(--muted);margin-left:8px}
+.mrow .echo{font:500 12px/1.5 var(--mono);color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
+.mrow .at{color:var(--muted)}
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
+.ctrl input[type=number]{width:96px}
+.empty{color:var(--muted);font:500 13px var(--mono)}
+details.doc{max-width:900px;margin:14px auto 0;border:1px solid var(--line2);border-radius:14px;background:#040b13;text-align:left}
+details.doc>summary{font-family:var(--mono);font-size:13.5px;letter-spacing:.03em;color:var(--ink);padding:16px 20px;cursor:pointer;list-style:none;min-height:48px}
+details.doc>summary::-webkit-details-marker{display:none}
+details.doc>summary::before{content:"+ ";color:var(--cyan)}
+details.doc[open]>summary::before{content:"– "}
+details.doc .in{padding:0 22px 22px;color:var(--soft);font-size:14.5px;line-height:1.65}
+details.doc .in h4{font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cyan);margin:22px 0 6px}
+details.doc .in p{margin:0 0 10px}
+details.doc .in b{color:var(--ink)}
+details.doc table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0 14px}
+details.doc th,details.doc td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top}
+details.doc th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.steps{max-width:760px;margin:18px auto 0;padding-left:22px;color:var(--soft);line-height:1.7;text-align:left}
+.steps b{color:var(--ink)}
+svg.diag{width:100%;height:auto;margin:10px 0}
+svg.diag text{font:500 12px var(--mono);fill:var(--ink)}
+svg.diag .s{font-size:10.5px;fill:var(--muted)}
+svg.diag rect{fill:#07121d;stroke:var(--cyan-dim);stroke-width:1.2}
+svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
+</style>
+</head>
+<body>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <p class="eyebrow">AI Native Solutions · Light in Context</p>
+    <h1>Every word LIGHT knows, <em>where you read it.</em></h1>
+    <p class="sub">Paste any text. Each word that LIGHT's public dictionary already holds is marked, and the dictionary line it is remembered by appears beside it. It is a plain lookup: no model, no network, nothing sent anywhere.</p>
+    <div class="cta"><a class="btn primary" href="#try">Try it on your text →</a><a class="btn ghost" href="#result">See the sealed run</a></div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
+</header>
+
+<section class="pad proof" id="try">
+  <div class="wrap">
+    <p class="kline reveal">Try it</p>
+    <h2 class="claim reveal">Your text stays in this tab. <b>The margin fills as you type.</b></h2>
+    <div class="glass reveal" style="text-align:left">
+      <h3>Read a passage with LIGHT</h3>
+      <p class="hint">Gold marks a word's first appearance, cyan its repeats. Click a mark or a margin entry to light up its partner.</p>
+      <label for="text">Your passage</label>
+      <textarea id="text" rows="7" spellcheck="false" aria-describedby="stats">Paste or type here.</textarea>
+      <div class="ctrl">
+        <label for="sample">A sample<select id="sample"><option value="note">A technical note</option><option value="gettysburg">The Gettysburg Address</option><option value="licence">The MIT licence</option></select></label>
+        <button id="loadSample" class="btn ghost" type="button">Load the sample</button>
+        <label for="maxdf">Ignore words in more than (lines)<input id="maxdf" type="number" min="1" max="5000" step="1" value="40"></label>
+        <button id="clear" class="btn ghost" type="button">Clear</button>
+        <button id="copy" class="btn ghost" type="button">Copy the margin</button>
+      </div>
+      <p class="out" id="stats" aria-live="polite">Reading the dictionary.</p>
+      <div class="lc">
+        <div class="pane"><h4>The passage</h4><div class="passage" id="passage" aria-live="polite"></div></div>
+        <div class="pane"><h4>The margin</h4><div id="margin"></div></div>
+      </div>
+    </div>
+    <ol class="steps reveal">
+      <li><b>Paste</b> any text into the box, or load a sample.</li>
+      <li><b>Read the colour.</b> Gold is the first time LIGHT sees a word, cyan its repeats. Plain text is a word the dictionary does not hold.</li>
+      <li><b>Read the margin.</b> Each entry gives the word, how many dictionary lines carry it, and the line LIGHT remembers it by.</li>
+      <li><b>Tune it.</b> Raise the "ignore" number to see common words too, or lower it to keep only rare ones.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pad" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The result</p>
+    <h2 class="claim reveal">One sealed run on real documents. <b>Every number re-derived here.</b></h2>
+    <div class="stats" id="receipts">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad alt" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">The claims, written down first</p>
+    <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
+    <div class="stack reveal" id="claimStack">Sealing now.</div>
+  </div>
+</section>
+
+<section class="pad proof" id="glass">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
+    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
+      <p><b>One sealed run is one sealed run.</b> It read five documents. It says nothing about yours, and it does not say the dictionary will find much in them.</p>
+      <p><b>A "meaning" here is a line of context, not a definition.</b> LIGHT's dictionary is text it reads before it encodes. It holds no glossary, so the echo shows how the estate wrote the word, nothing more.</p>
+      <p><b>It is not a spell checker, a translator or a named-entity finder.</b> It does not stem, so "alarms" and "alarm" are different words. It reads letters from any alphabet and ignores words under four letters.</p>
+      <p><b>The dictionary is mostly technical English.</b> Ordinary prose gets few marks; code, configuration and product text get many.</p>
+      <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
+      <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="docs">
+  <div class="wrap">
+    <p class="kline reveal">Everything you need to understand and adopt it</p>
+    <h2 class="claim reveal">Open any section. <b>None of it needs the repository.</b></h2>
+
+<details class="doc" id="how"><summary>How it works — traced from a real run</summary><div class="in">
+<p>Five steps, all of them in the gated file <code>kernel.mjs</code>. The trace below is not a mock-up: your browser ran the kernel on the sentence shown, just now, and wrote down what each step did.</p>
+<svg class="diag" viewBox="0 0 760 118" role="img" aria-label="Five boxes joined by arrows: the dictionary is built into an index once; a passage is cut into words; each word is looked up; common words are set aside; each known word gets its echo line in the margin.">
+<rect x="4" y="30" width="128" height="58" rx="8"/><text x="68" y="55" text-anchor="middle">1 INDEX</text><text class="s" x="68" y="73" text-anchor="middle">once, at load</text>
+<rect x="156" y="30" width="128" height="58" rx="8"/><text x="220" y="55" text-anchor="middle">2 CUT</text><text class="s" x="220" y="73" text-anchor="middle">words, 4+ letters</text>
+<rect x="308" y="30" width="128" height="58" rx="8"/><text x="372" y="55" text-anchor="middle">3 LOOK UP</text><text class="s" x="372" y="73" text-anchor="middle">is it in the index?</text>
+<rect x="460" y="30" width="128" height="58" rx="8"/><text x="524" y="55" text-anchor="middle">4 FILTER</text><text class="s" x="524" y="73" text-anchor="middle">too common? skip</text>
+<rect x="612" y="30" width="144" height="58" rx="8"/><text x="684" y="55" text-anchor="middle">5 ECHO</text><text class="s" x="684" y="73" text-anchor="middle">line into the margin</text>
+<path d="M132 59h24M284 59h24M436 59h24M588 59h24"/><path d="M150 54l6 5-6 5M302 54l6 5-6 5M454 54l6 5-6 5M606 54l6 5-6 5"/>
+</svg>
+<div id="trace" aria-live="polite">Tracing.</div>
+<h4>What each step does</h4>
+<p><b>1 Index.</b> The dictionary is read line by line. For every word of four or more letters the kernel keeps how many lines carry it (df) and the one line that remembers it best: a line holding two or more different words beats a bare word, then the shorter line wins, then the earlier.</p>
+<p><b>2 Cut.</b> The passage is cut into runs of letters, lower-cased, keeping those of 4 to 40 letters, with exact positions so the original text can be rebuilt.</p>
+<p><b>3 Look up.</b> Each word is a plain dictionary lookup. There is no scoring, no model and no guess.</p>
+<p><b>4 Filter.</b> A word that sits in more than 40 dictionary lines (you can change that) is boilerplate such as "https" or "version", not a meaning. It is counted and left unmarked.</p>
+<p><b>5 Echo.</b> The word's line, or a 72-character window of it, goes into the margin. The page shows it as text, escaped, so pasted markup cannot run.</p>
+</div></details>
+
+<details class="doc" id="blueprint"><summary>Blueprint — how it is built, organ by organ</summary><div class="in">
+<table><tr><th>Organ</th><th>What it is</th><th>How it is held</th></tr>
+<tr><td><code>kernel.mjs</code></td><td>The whole of the logic: cut, index, look up, echo, rebuild, escape. Pure and total.</td><td>Mutation-gated: every mutant killed. Fuzzed with garbage; it never throws.</td></tr>
+<tr><td><code>data/dict.txt</code></td><td>The dictionary text: 4,230 lines of the public LIGHT dictionary (v2), less the lines this page does not republish.</td><td>Built by <code>scripts/make-dict.mjs</code>, which counts what it drops.</td></tr>
+<tr><td><code>src/claims.mjs</code></td><td>The six claims and how a recorded run is judged against them.</td><td>Mutation-gated; sealed before the run.</td></tr>
+<tr><td><code>scripts/run.mjs</code></td><td>Reads five real documents and re-checks every mark against the dictionary text without using the kernel's own lookup.</td><td>Writes <code>data/run.json</code> with the seal's hash.</td></tr>
+<tr><td><code>index.html</code></td><td>This page. The kernels are inlined byte for byte, so the logic you are using is the logic that was gated.</td><td>A test rebuilds it and fails on any difference.</td></tr>
+<tr><td><code>sw.js</code>, manifest</td><td>Offline use and "install to home screen".</td><td>Caches only this page's own files.</td></tr></table>
+<p>Data flow: dictionary text in, index in memory, your passage in, notes out. Nothing is written to disk or storage, and the page's security policy blocks every outgoing connection except to its own files.</p>
+</div></details>
+
+<details class="doc" id="adoption"><summary>Adoption — what it does for your work, and how to roll it out</summary><div class="in">
+<h4>What it is for</h4>
+<p><b>Onboarding.</b> A new engineer reads the estate's README with the margin open and sees which terms the estate already uses, and where.</p>
+<p><b>Writing and review.</b> A writer checks a draft against the vocabulary the estate already publishes, so one thing keeps one name.</p>
+<p><b>Auditing the dictionary itself.</b> Paste any document and see exactly what share of it LIGHT would already have seen before encoding it. That share is why a primed dictionary shrinks small messages.</p>
+<h4>Roll-out, in order</h4>
+<p><b>Today (a minute).</b> Open the page and paste. Nothing to install.</p>
+<p><b>This week.</b> Put <code>index.html</code>, <code>icon.svg</code>, <code>manifest.webmanifest</code> and <code>sw.js</code> on any web server or intranet share, or open the file from disk. It is static.</p>
+<p><b>Later.</b> To use it with your own vocabulary, run <code>node scripts/make-dict.mjs</code> against your own text file in place of the LIGHT dictionary and rebuild the page. The kernel takes any dictionary text.</p>
+</div></details>
+
+<details class="doc" id="paper"><summary>White paper — why a lookup, and what the numbers do and do not show</summary><div class="in">
+<h4>The problem</h4>
+<p>LIGHT is the estate's codec. Before it encodes a message it reads a shared dictionary, so that a short message made of familiar text costs few bytes. That dictionary is a pile of lines. It is hard to see what it knows. A reader meeting a word has no way to tell whether LIGHT has met it too.</p>
+<h4>The method</h4>
+<p>Treat the dictionary as a vocabulary and look words up in it. For each word record two facts: how many lines hold it, and the line that remembers it best. Show those beside the word wherever it is read. Nothing is inferred: every mark and every echo can be found, character for character, in the dictionary text.</p>
+<h4>What the sealed run shows</h4>
+<p>Five documents were read: three of the estate's own READMEs, the Gettysburg Address and the MIT licence. Six claims were written down before the run and sealed. The receipts above give the counts. They show that the lookup is faithful (only dictionary words marked, only dictionary text echoed), that it is lossless over the passage, and that it is repeatable. They show how much of each document the dictionary holds; that spread is the honest measure of how far the dictionary reaches.</p>
+<h4>What it does not show</h4>
+<p>It does not show that an echo explains a word. An echo is the line a word lives in. It does not show that the dictionary is representative of anything outside the estate's public repositories, and the dictionary being mostly code and configuration means everyday prose gets few marks. Five documents is a small sample.</p>
+</div></details>
+
+<details class="doc" id="brochure"><summary>Brochure — the case for a buyer, with nothing hedged</summary><div class="in">
+<h4>What you are buying</h4>
+<p>A single web page that reads text against a fixed vocabulary and annotates it, on your own device, for nothing. It is MIT-licensed: you may use, copy, change and resell it. The licence holder is Simon Gant; it was built by Kar and is supplied by AI Native Solutions.</p>
+<h4>What it does for each role</h4>
+<table><tr><th>Role</th><th>Benefit</th></tr>
+<tr><td>CEO</td><td>Shows, in a way anyone can see, that the estate's shared vocabulary is real and measurable: how much of a document is language the estate already speaks.</td></tr>
+<tr><td>CFO</td><td>Zero licence cost, zero per-seat cost, zero run cost: it is a static file. There is no invoice to approve and no usage to forecast.</td></tr>
+<tr><td>COO</td><td>One consistent vocabulary across teams. A review that used to rely on someone remembering a term can look the term up.</td></tr>
+<tr><td>CTO / CISO</td><td>Pure deterministic code, mutation-tested, no dependency, no network call, no storage. The page's own security policy forbids outgoing connections, so a pasted passage cannot leave the tab.</td></tr>
+<tr><td>Writers, support, documentation</td><td>Paste a draft and see which terms are established and where they were used, before publishing.</td></tr>
+<tr><td>Engineers</td><td>The kernel is one small file with a clear API. Swap in your own dictionary text and you have the same tool for your own vocabulary.</td></tr></table>
+<h4>The cost comparison, straight</h4>
+<table><tr><th></th><th>This page</th><th>A hosted text-analysis or annotation service</th></tr>
+<tr><td>Licence</td><td>MIT, free</td><td>Typically per seat, per call or per month; ask the vendor for current rates</td></tr>
+<tr><td>Where your text goes</td><td>Nowhere: it stays in the tab</td><td>To the vendor's servers</td></tr>
+<tr><td>Works offline</td><td>Yes, after one visit</td><td>Normally no</td></tr>
+<tr><td>What it understands</td><td>Exactly one thing: whether a word is in this dictionary</td><td>Much more: grammar, entities, topics. That is real value this page does not have.</td></tr></table>
+<p>No saving figure is quoted. Any figure would depend on rates this page cannot source and a volume it cannot know. The honest statement is that this costs nothing, and that it does far less than the paid tools.</p>
+<h4>Security, compliance and data protection</h4>
+<p><b>Data in:</b> only what you paste. <b>Data out:</b> none: the page's content security policy allows connections to its own origin only, and it never writes to storage or cookies. <b>Personal data:</b> because nothing is transmitted or stored, the page does not process personal data on anyone's server. <b>Supply chain:</b> no third-party script, font service or analytics; fonts are served from the page itself. <b>Injection:</b> pasted text is escaped before it is shown, and a test pins that.</p>
+<h4>Deployment and support</h4>
+<p>Serve four static files from anything that serves files, or open the page from disk. There is no server, no database and no account. Support is the public repository: there is no service-level agreement and no helpdesk, and you own the copy you take.</p>
+<h4>Risks answered straight</h4>
+<table><tr><th>Risk</th><th>Answer</th></tr>
+<tr><td>"The meanings are not definitions."</td><td>Correct. An echo is the dictionary line a word is remembered by. Treat it as a usage example.</td></tr>
+<tr><td>"Everyday prose barely gets marked."</td><td>Correct. The dictionary is technical text; the sealed run includes a speech and a licence so you can see the spread.</td></tr>
+<tr><td>"No stemming, no other languages' grammar."</td><td>Correct. It matches whole lower-cased words of four or more letters.</td></tr>
+<tr><td>"One run, five documents."</td><td>Correct. The page lets you rerun the judgement; it does not claim more than the sample.</td></tr>
+<tr><td>"Who maintains it?"</td><td>The licence is yours to take and keep. There is no commitment to updates.</td></tr></table>
+<h4>The case for the board</h4>
+<p>It costs nothing, sends nothing out, and makes a hidden asset visible: how much of what the organisation writes is language it already shares. It is small enough to audit in an afternoon and carries no commitment. The downside is a few minutes of curiosity; the upside is a concrete picture of where your vocabulary does and does not line up.</p>
+</div></details>
+
+<details class="doc" id="walk"><summary>Buyer walkthrough — five simulated visitors, every gap fixed</summary><div class="in" id="walkBody">
+<p><b>These are simulated visitors, played by Kar, not real buyers.</b> Kar worked through the page in a browser asking each role's question, pressed every control, read every number and wrote down what stopped the visitor. Each gap below was fixed and re-checked before this page was called done.</p>
+<table><tr><th>Visitor</th><th>What was checked</th><th>The gap</th><th>The fix, and the check</th></tr>
+<tr><td>CFO</td><td>Brochure, cost comparison, risk table.</td><td>Asked for a saving figure. The page quotes none.</td><td>The page already says why: it cannot source rates it does not know. Kept, stated plainly in the comparison.</td></tr>
+<tr><td>CISO</td><td>The browser's network log while loading the page, loading all three samples, typing, clearing and pressing Judge.</td><td>Requests went only to the page's own files, and none while typing. But nothing stopped a future edit adding one.</td><td>A content security policy now forbids every other connection. The brochure says so.</td></tr>
+<tr><td>New engineer</td><td>Margin entries, marks, keyboard use.</td><td>The margin entries could not be reached with the keyboard.</td><td>Each entry is now a focusable button. Checked: focus, then Enter, lights its three marks.</td></tr>
+<tr><td>Writer</td><td>A sample, then Clear, then an empty box.</td><td>After Clear the margin said "Nothing here is in the dictionary yet", which was untrue of an empty box.</td><td>An empty box now says "The margin fills as you type." Checked after Clear.</td></tr>
+<tr><td>Board member</td><td>Judge it again, all six claims, the page opened with no server.</td><td>Opened from a file, the receipts could not fetch the recorded run and fell back to "sealing now".</td><td>The run is embedded in the page as a fallback. Checked by building the page over a folder with no data files: the receipts still show 3245 → 2120.</td></tr></table>
+<p>The blueprint also quoted a dictionary size one line off the count the page reports; it now matches.</p>
+</div></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap frow">
+    <div><div class="brand">Light in Context</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
+  </div>
+</footer>
+<script type="module">
+/*KERNELS*/
+
+/*DICT*/
+
+/*APP*/
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{
+ "v": "kar-light-context-run/1",
+ "seal": "afbaa40505f31191b25ccac7f7b0e3af4685e790e5a4a93a3671a4bcf618c377",
+ "dict": "cd2769074a9ba563354247a423a2301f45deb24984580de05ecbbd7e6f3a6d2a",
+ "planned": 5,
+ "records": [
+  {
+   "doc": "gettysburg-address.txt",
+   "tokens": 155,
+   "marked": 78,
+   "distinct": 44,
+   "pct": 50,
+   "inDict": true,
+   "echoOk": true,
+   "roundTrip": true,
+   "repeat": true
+  },
+  {
+   "doc": "house-standard-readme.txt",
+   "tokens": 451,
+   "marked": 322,
+   "distinct": 172,
+   "pct": 71,
+   "inDict": true,
+   "echoOk": true,
+   "roundTrip": true,
+   "repeat": true
+  },
+  {
+   "doc": "konomi-tongue-readme.txt",
+   "tokens": 641,
+   "marked": 400,
+   "distinct": 159,
+   "pct": 62,
+   "inDict": true,
+   "echoOk": true,
+   "roundTrip": true,
+   "repeat": true
+  },
+  {
+   "doc": "mit-licence.txt",
+   "tokens": 89,
+   "marked": 47,
+   "distinct": 32,
+   "pct": 53,
+   "inDict": true,
+   "echoOk": true,
+   "roundTrip": true,
+   "repeat": true
+  },
+  {
+   "doc": "witness-readme.txt",
+   "tokens": 1909,
+   "marked": 1273,
+   "distinct": 422,
+   "pct": 67,
+   "inDict": true,
+   "echoOk": true,
+   "roundTrip": true,
+   "repeat": true
+  }
+ ]
+}
