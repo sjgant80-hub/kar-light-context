@@ -8,13 +8,14 @@
 //
 //   tokens(text)                 → [{ word, start, end }]   the words of a text (letters, lower-cased, 4 to 40 long)
 //   build(dictText)              → { ok, lines, words } | { ok:false, why }
-//   annotate(index, passage, maxDf?) → { ok, notes, margin, stats } | { ok:false, why }
+//   annotate(index, passage, maxDf?) → { ok, notes, margin, stats } | { ok:false, why }   each margin entry: the best line, and up to two more
 //   segments(passage, notes)     → [{ text, word?, first? }]   the passage cut into plain and marked runs
 //   toHtml(segments)             → the runs as escaped HTML, each marked word in <mark>
 //   escapeHtml(s)                → s with & < > " ' made safe
 export const MIN_LEN = 4;
 export const MAX_LEN = 40;
 export const MAX_DF = 40;
+export const CONTEXTS = 3;
 export const ECHO = 72;
 export const MAX_TEXT = 200000;
 export const MAX_DICT = 5000000;
@@ -44,9 +45,11 @@ export function build(dict) {
     // a line that holds two or more different words says more about a word than a bare word does; then the shorter line wins
     const rank = (distinct.size >= 2 ? 0 : 1) * 1e7 + line.length;
     for (const w of distinct) {
-      const e = words.get(w);
-      if (!e) words.set(w, { df: 1, line, at: i + 1, rank });
-      else { e.df++; if (rank < e.rank) { e.line = line; e.at = i + 1; e.rank = rank; } }
+      const e = words.get(w) || { df: 0, top: [] };
+      e.df++;
+      // the CONTEXTS best lines for the word, best first (a stable sort: of equal rank the earlier line stays first); a line's text counts once
+      if (!e.top.some((t) => t.line === line)) e.top = [...e.top, { line, at: i + 1, rank }].sort((a, b) => a.rank - b.rank).slice(0, CONTEXTS);
+      words.set(w, e);
     }
   });
   return { ok: true, lines, words };
@@ -72,8 +75,9 @@ export function annotate(index, passage, maxDf) {
     if (e === undefined) { unknown++; continue; }
     if (e.df > cap) { common++; continue; }
     const m = margin.get(t.word), first = m === undefined;
-    notes.push({ word: t.word, start: t.start, end: t.end, df: e.df, at: e.at, echo: echo(e.line, t.word), first });
-    if (first) margin.set(t.word, { word: t.word, df: e.df, at: e.at, echo: echo(e.line, t.word), count: 1 });
+    const best = e.top[0];
+    notes.push({ word: t.word, start: t.start, end: t.end, df: e.df, at: best.at, echo: echo(best.line, t.word), first });
+    if (first) margin.set(t.word, { word: t.word, df: e.df, at: best.at, echo: echo(best.line, t.word), more: e.top.slice(1).map((x) => ({ at: x.at, echo: echo(x.line, t.word) })), count: 1 });
     else m.count++;
   }
   const marked = notes.length;
@@ -112,4 +116,4 @@ export function toHtml(segs) {
     : `<mark class="${s.first ? 'hit first' : 'hit'}" data-w="${escapeHtml(s.word)}">${escapeHtml(s.text)}</mark>`)).join('');
 }
 
-export default { MIN_LEN, MAX_LEN, MAX_DF, ECHO, MAX_TEXT, MAX_DICT, tokens, build, annotate, segments, toHtml, escapeHtml };
+export default { MIN_LEN, MAX_LEN, MAX_DF, CONTEXTS, ECHO, MAX_TEXT, MAX_DICT, tokens, build, annotate, segments, toHtml, escapeHtml };

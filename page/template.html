@@ -25,6 +25,7 @@ mark.hit.on,.mrow.on{outline:2px solid var(--cyan);outline-offset:1px}
 .mrow .df{font:500 11px var(--mono);color:var(--muted);margin-left:8px}
 .mrow .echo{font:500 12px/1.5 var(--mono);color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
 .mrow .at{color:var(--muted)}
+.mrow .more{color:var(--muted)}
 .ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
 .ctrl input[type=number]{width:96px}
 .empty{color:var(--muted);font:500 13px var(--mono)}
@@ -116,7 +117,8 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
     <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>One sealed run is one sealed run.</b> It read five documents. It says nothing about yours, and it does not say the dictionary will find much in them.</p>
-      <p><b>A "meaning" here is a line of context, not a definition.</b> LIGHT's dictionary is text it reads before it encodes. It holds no glossary, so the echo shows how the estate wrote the word, nothing more.</p>
+      <p><b>A "meaning" here is a line of context, not a definition.</b> LIGHT's dictionary is text it reads before it encodes. It holds no glossary, so the margin is a concordance: it shows how the estate wrote the word, in up to three lines, nothing more.</p>
+      <p><b>There is no meanings dictionary behind it.</b> Real definitions need a sourced open dictionary or a model. The estate's own glossaries hold under twenty single-word terms, several of them game keywords, so too few and too bound to one domain to show as meanings: none is used, and none is invented.</p>
       <p><b>It is not a spell checker, a translator or a named-entity finder.</b> It does not stem, so "alarms" and "alarm" are different words. It reads letters from any alphabet and ignores words under four letters.</p>
       <p><b>The dictionary is mostly technical English.</b> Ordinary prose gets few marks; code, configuration and product text get many.</p>
       <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
@@ -141,17 +143,17 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 </svg>
 <div id="trace" aria-live="polite">Tracing.</div>
 <h4>What each step does</h4>
-<p><b>1 Index.</b> The dictionary is read line by line. For every word of four or more letters the kernel keeps how many lines carry it (df) and the one line that remembers it best: a line holding two or more different words beats a bare word, then the shorter line wins, then the earlier.</p>
+<p><b>1 Index.</b> The dictionary is read line by line. For every word of four or more letters the kernel keeps how many lines carry it (df) and the three lines that remember it best: a line holding two or more different words beats a bare word, then the shorter line wins, then the earlier. The same text on two lines counts once.</p>
 <p><b>2 Cut.</b> The passage is cut into runs of letters, lower-cased, keeping those of 4 to 40 letters, with exact positions so the original text can be rebuilt.</p>
 <p><b>3 Look up.</b> Each word is a plain dictionary lookup. There is no scoring, no model and no guess.</p>
 <p><b>4 Filter.</b> A word that sits in more than 40 dictionary lines (you can change that) is boilerplate such as "https" or "version", not a meaning. It is counted and left unmarked.</p>
-<p><b>5 Echo.</b> The word's line, or a 72-character window of it, goes into the margin. The page shows it as text, escaped, so pasted markup cannot run.</p>
+<p><b>5 Echo.</b> The word's best line, and up to two more, go into the margin, each cut to a 72-character window around the word when it is longer. The page shows it as text, escaped, so pasted markup cannot run.</p>
 </div></details>
 
 <details class="doc" id="blueprint"><summary>Blueprint — how it is built, organ by organ</summary><div class="in">
 <table><tr><th>Organ</th><th>What it is</th><th>How it is held</th></tr>
 <tr><td><code>kernel.mjs</code></td><td>The whole of the logic: cut, index, look up, echo, rebuild, escape. Pure and total.</td><td>Mutation-gated: every mutant killed. Fuzzed with garbage; it never throws.</td></tr>
-<tr><td><code>data/dict.txt</code></td><td>The dictionary text: 4,230 lines of the public LIGHT dictionary (v2), less the lines this page does not republish.</td><td>Built by <code>scripts/make-dict.mjs</code>, which counts what it drops.</td></tr>
+<tr><td><code>data/dict.txt</code></td><td>The dictionary text: about 4,200 lines of the public LIGHT dictionary (v2), less the lines this page does not republish.</td><td>Built by <code>scripts/make-dict.mjs</code>, which counts what it drops.</td></tr>
 <tr><td><code>src/claims.mjs</code></td><td>The six claims and how a recorded run is judged against them.</td><td>Mutation-gated; sealed before the run.</td></tr>
 <tr><td><code>scripts/run.mjs</code></td><td>Reads five real documents and re-checks every mark against the dictionary text without using the kernel's own lookup.</td><td>Writes <code>data/run.json</code> with the seal's hash.</td></tr>
 <tr><td><code>index.html</code></td><td>This page. The kernels are inlined byte for byte, so the logic you are using is the logic that was gated.</td><td>A test rebuilds it and fails on any difference.</td></tr>

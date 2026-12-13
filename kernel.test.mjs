@@ -14,8 +14,8 @@ const DICT = [
 const ix = N.build(DICT);
 
 test('constants are pinned', () => {
-  assert.deepEqual([N.MIN_LEN, N.MAX_LEN, N.MAX_DF, N.ECHO, N.MAX_TEXT, N.MAX_DICT], [4, 40, 40, 72, 200000, 5000000]);
-  assert.deepEqual(Object.keys(K), ['MIN_LEN', 'MAX_LEN', 'MAX_DF', 'ECHO', 'MAX_TEXT', 'MAX_DICT', 'tokens', 'build', 'annotate', 'segments', 'toHtml', 'escapeHtml']);
+  assert.deepEqual([N.MIN_LEN, N.MAX_LEN, N.MAX_DF, N.CONTEXTS, N.ECHO, N.MAX_TEXT, N.MAX_DICT], [4, 40, 40, 3, 72, 200000, 5000000]);
+  assert.deepEqual(Object.keys(K), ['MIN_LEN', 'MAX_LEN', 'MAX_DF', 'CONTEXTS', 'ECHO', 'MAX_TEXT', 'MAX_DICT', 'tokens', 'build', 'annotate', 'segments', 'toHtml', 'escapeHtml']);
 });
 
 test('tokens: letters only, lower-cased, 4 to 40 long, with exact offsets', () => {
@@ -33,23 +33,28 @@ test('build: counts lines, document frequency, and picks the echo line', () => {
   assert.equal(ix.ok, true); assert.equal(ix.lines, 6);
   assert.deepEqual([...ix.words.keys()].sort(), ['alarm', 'all', 'ceiling', 'indication', 'layers', 'pension', 'visible', 'xxxxx', 'tail'].filter((w) => w.length >= 4).sort());
   const p = ix.words.get('pension'); assert.equal(p.df, 2);
-  assert.equal(p.line, 'pension ceiling'); assert.equal(p.at, 1);                       // two words beat a shorter two-word line: earlier on a tie of rank? 15 vs 11
+  assert.deepEqual(p.top, [{ line: 'pension ceiling', at: 1, rank: 15 }, { line: 'the pension', at: 6, rank: 1e7 + 11 }]);   // 'the' is under four letters: a bare word
   const a = ix.words.get('alarm'); assert.equal(a.df, 3);
-  assert.equal(a.line, 'alarm indication visible at all layers'); assert.equal(a.at, 4); // a line with two words beats a bare word, though longer
-  assert.equal(ix.words.get('tail').line, 'xxxxx tail');
+  assert.deepEqual(a.top.map((t) => [t.at, t.line]), [[4, 'alarm indication visible at all layers'], [3, 'alarm'], [5, 'alarm']].slice(0, 0).concat([[4, 'alarm indication visible at all layers'], [3, 'alarm']]));   // a line with two words beats a bare word, though longer; 'alarm' twice is one line
+  assert.equal(ix.words.get('tail').top[0].line, 'xxxxx tail');
 });
 
 test('build: the shorter of two rich lines wins, and the earlier of equal ones', () => {
   const t = N.build('zebra stripes here\nzebra stripe\nzebra stripe\nzebra stripe and more');
-  const e = t.words.get('zebra'); assert.equal(e.df, 4); assert.equal(e.line, 'zebra stripe'); assert.equal(e.at, 2);
+  const e = t.words.get('zebra'); assert.equal(e.df, 4); assert.deepEqual(e.top.map((x) => [x.at, x.line]), [[2, 'zebra stripe'], [1, 'zebra stripes here'], [4, 'zebra stripe and more']]);
   assert.equal(N.build('  \r\nonly\r\nonly words\r\n').lines, 2);
-  assert.equal(N.build('only\r\nonly words').words.get('only').line, 'only words');
+  assert.equal(N.build('only\r\nonly words').words.get('only').top[0].line, 'only words');
   assert.equal(N.build('').lines, 0); assert.equal(N.build('').words.size, 0);
   assert.equal(N.build('abc').words.size, 0);
   assert.equal(N.build('word\nword\nword').words.get('word').df, 3);
   assert.equal(N.build('word word word').words.get('word').df, 1, 'df counts lines, not repeats');
-  assert.equal(N.build('word word word').words.get('word').rank, 1e7 + 14, 'a repeated word is one word, so the line is bare');
-  assert.equal(N.build('word other').words.get('word').rank, 10, 'two different words make a rich line');
+  assert.equal(N.build('word word word').words.get('word').top[0].rank, 1e7 + 14, 'a repeated word is one word, so the line is bare');
+  assert.equal(N.build('word other').words.get('word').top[0].rank, 10, 'two different words make a rich line');
+  assert.deepEqual(N.build('word\nword\nword').words.get('word').top.map((t) => t.at), [1], 'the same text is one context');
+  assert.deepEqual(N.build('word alpha\nword beta gamma\nword delta epsilon zeta\nword omega sigma').words.get('word').top.map((t) => t.at), [1, 2, 4], 'only the best three, best first');
+  assert.equal(N.build('word alpha\nword beta gamma\nword delta epsilon zeta\nword omega sigma').words.get('word').df, 4, 'df still counts every line');
+  assert.deepEqual(N.build('word aaaaa bbbbb ccccc\nword dddd eeee\nword ffff gggg').words.get('word').top.map((t) => t.at), [2, 3, 1], 'a later, better line comes in ahead; equal ranks keep their order');
+  assert.deepEqual(N.build('word aaaaa\nword bbbbb\nword ccccc\nword ddddd').words.get('word').top.map((t) => t.at), [1, 2, 3], 'a fourth line of equal rank does not displace the earlier three');
 });
 
 test('build: refuses what is not a dictionary', () => {
@@ -66,8 +71,8 @@ test('annotate: marks known words with their echo, once in the margin', () => {
     ['alarm', 20, 25, 3, 4, 'alarm indication visible at all layers', true],
     ['pension', 27, 34, 2, 1, 'pension ceiling', false]]);
   assert.deepEqual(r.margin, [
-    { word: 'pension', df: 2, at: 1, echo: 'pension ceiling', count: 2 },
-    { word: 'alarm', df: 3, at: 4, echo: 'alarm indication visible at all layers', count: 1 }]);
+    { word: 'pension', df: 2, at: 1, echo: 'pension ceiling', more: [{ at: 6, echo: 'the pension' }], count: 2 },
+    { word: 'alarm', df: 3, at: 4, echo: 'alarm indication visible at all layers', more: [{ at: 3, echo: 'alarm' }], count: 1 }]);
   assert.deepEqual(r.stats, { tokens: 4, marked: 3, distinct: 2, common: 0, unknown: 1, pct: 75 });
 });
 
@@ -107,6 +112,16 @@ test('annotate: the echo is a window when the line is long', () => {
   assert.equal(N.annotate(N.build(over), 'needle').notes[0].echo, over.slice(0, 72) + '…');
   const upper = N.build('Pad ' + 'x'.repeat(80) + ' NEEDLE ' + 'y'.repeat(10));
   assert.ok(N.annotate(upper, 'needle').notes[0].echo.includes('NEEDLE'));
+});
+
+test('annotate: a margin entry carries up to two more contexts, each windowed like the first', () => {
+  const long = ('needle ' + 'abcde '.repeat(20)).trim();
+  const d = N.build('needle alpha\n' + long + '\nneedle bbbbb ccccc ddddd');
+  const m = N.annotate(d, 'needle').margin[0];
+  assert.deepEqual(m.more, [{ at: 3, echo: 'needle bbbbb ccccc ddddd' }, { at: 2, echo: long.slice(0, 72) + '…' }]);
+  assert.equal(m.echo, 'needle alpha'); assert.equal(m.df, 3);
+  assert.deepEqual(N.annotate(N.build('needle only here'), 'needle').margin[0].more, []);
+  assert.equal(N.annotate(d, 'needle needle').margin[0].count, 2);
 });
 
 test('annotate: refuses what it cannot read', () => {

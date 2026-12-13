@@ -14,7 +14,8 @@ const records = docs.map((doc) => {
   const text = readFileSync(`data/corpus/${doc}`, 'utf8').replace(/\r\n/g, '\n');
   const r = annotate(build(dict), text), again = annotate(build(dict), text);
   const inDict = r.ok && r.notes.every((n) => new RegExp(`(?<![\\p{L}])${n.word}(?![\\p{L}])`, 'u').test(lower));
-  const echoOk = r.ok && r.notes.every((n) => dict.includes(n.echo.replace(/^…/, '').replace(/…$/, '')));
+  const piece = (e) => dict.includes(e.replace(/^…/, '').replace(/…$/, ''));
+  const echoOk = r.ok && r.notes.every((n) => piece(n.echo)) && r.margin.every((m) => m.more.every((x) => piece(x.echo)));
   const roundTrip = r.ok && segments(text, r.notes).map((s) => s.text).join('') === text;
   return { doc, tokens: r.stats.tokens, marked: r.stats.marked, distinct: r.stats.distinct, pct: r.stats.pct, inDict, echoOk, roundTrip, repeat: JSON.stringify(r) === JSON.stringify(again) };
 });

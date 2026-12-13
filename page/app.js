@@ -37,7 +37,7 @@ function annotateNow() {
   $('stats').textContent = st.tokens === 0 ? 'No words of four letters or more yet.' : `${st.marked} of ${st.tokens} words marked (${st.pct}%) · ${st.distinct} distinct in the margin · ${st.common} too common to mark · ${st.unknown} not in the dictionary`;
   $('passage').innerHTML = KERNEL.toHtml(KERNEL.segments(text, r.notes));
   $('margin').innerHTML = r.margin.length
-    ? r.margin.map((m) => `<div class="mrow" data-w="${esc(m.word)}" tabindex="0" role="button" aria-label="Show ${esc(m.word)} in the passage"><b>${esc(m.word)}</b><span class="df">${m.count > 1 ? `${m.count}× here · ` : ''}in ${m.df} dictionary ${m.df === 1 ? 'line' : 'lines'}</span><div class="echo">${esc(m.echo)} <span class="at">· line ${m.at}</span></div></div>`).join('')
+    ? r.margin.map((m) => `<div class="mrow" data-w="${esc(m.word)}" tabindex="0" role="button" aria-label="Show ${esc(m.word)} in the passage"><b>${esc(m.word)}</b><span class="df">${m.count > 1 ? `${m.count}× here · ` : ''}in ${m.df} dictionary ${m.df === 1 ? 'line' : 'lines'}</span><div class="echo">${esc(m.echo)} <span class="at">· line ${m.at}</span></div>${m.more.map((x) => `<div class="echo more">also: ${esc(x.echo)} <span class="at">· line ${x.at}</span></div>`).join('')}</div>`).join('')
     : `<p class="empty">${st.tokens === 0 ? 'The margin fills as you type.' : 'None of these words is in the dictionary. Try the technical sample.'}</p>`;
   return r;
 }
@@ -52,7 +52,7 @@ function pick(e) {
 function loadSample() { $('text').value = SAMPLES[$('sample').value] || ''; annotateNow(); }
 function clearAll() { $('text').value = ''; annotateNow(); $('text').focus(); }
 async function copyMargin() {
-  const rows = (S.last && S.last.ok ? S.last.margin : []).map((m) => [m.word, m.df, m.at, m.echo].join('\t')).join('\n');
+  const rows = (S.last && S.last.ok ? S.last.margin : []).map((m) => [m.word, m.df, m.at, m.echo, ...m.more.map((x) => x.echo)].join('\t')).join('\n');
   if (rows === '') { $('stats').textContent = 'The margin is empty: nothing to copy.'; return; }
   try { await navigator.clipboard.writeText('word\tlines\tline no.\techo\n' + rows); $('stats').textContent = `Copied ${S.last.margin.length} margin entries (tab-separated).`; }
   catch { $('stats').textContent = 'This browser would not let the page copy. Select the margin and copy it by hand.'; }
