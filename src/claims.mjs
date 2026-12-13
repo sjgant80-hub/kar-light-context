@@ -5,7 +5,7 @@
 //   CLAIMS                the claims, each with its bar in words and the field of a record that rules on it
 //   verdicts(run)         → [{ id, name, bar, pass, result }]
 //   receipts(run)         → the page's receipts: [{ was, now, label }], or [] while nothing is measured
-// A run is { planned, records: [{ doc, tokens, marked, distinct, inDict, echoOk, roundTrip, repeat }] }, one record
+// A run is { planned, records: [{ doc, tokens, marked, distinct, meant, inDict, echoOk, meansOk, roundTrip, repeat }] }, one record
 // per document, each flag worked out by scripts/run.mjs WITHOUT the kernel's own lookup (it re-reads the dictionary text).
 // Pure and total.
 const get = (o, k) => { try { return o == null ? undefined : o[k]; } catch { return undefined; } };
@@ -25,6 +25,7 @@ export const CLAIMS = [
   { id: 'C5', name: 'Same text, same margin', bar: 'in every document, reading it twice gives the identical result', test: flag('repeat', 'read the same twice') },
   { id: 'C6', name: 'The margin is never empty', bar: 'every document has at least one marked word',
     test: (run) => { const n = run.records.filter((r) => count(get(r, 'marked')) >= 1).length; return { pass: n === run.records.length, result: `${n} of ${run.records.length} documents have a marked word` }; } },
+  { id: 'C7', name: 'Every meaning is WordNet\'s own', bar: 'in every document, every meaning shown is, character for character, a definition WordNet holds for that word or its base form', test: flag('meansOk', 'show only WordNet definitions') },
 ];
 
 const whole = (run) => Array.isArray(get(run, 'records')) && count(get(run, 'planned')) > 0;
@@ -42,7 +43,8 @@ export function receipts(run) {
   return [
     { was: String(sum('tokens')), now: String(sum('marked')), label: `words read, then words marked, across ${run.records.length} real documents` },
     { was: String(sum('marked')), now: String(sum('distinct')), label: 'marks, then distinct words in the margin' },
-    { was: String(run.records.length), now: String(run.records.filter((r) => ['inDict', 'echoOk', 'roundTrip', 'repeat'].every((k) => get(r, k) === true)).length), label: 'documents read, then documents that passed every check' },
+    { was: String(sum('distinct')), now: String(sum('meant')), label: 'words in the margin, then words with a WordNet meaning' },
+    { was: String(run.records.length), now: String(run.records.filter((r) => ['inDict', 'echoOk', 'meansOk', 'roundTrip', 'repeat'].every((k) => get(r, k) === true)).length), label: 'documents read, then documents that passed every check' },
   ];
 }
 

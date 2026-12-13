@@ -25,6 +25,8 @@ character for character.
 the claim most likely to fail on the two documents that are not the estate's own, because the dictionary is mostly
 technical text. If it fails it stays failed.)
 
+**C7 · Every meaning is WordNet's own.** In every document, every meaning shown is, character for character, a definition WordNet holds for that word or its base form. (Added with the WordNet meanings; the run was re-made after it was sealed again.)
+
 ## What is not claimed
 
 One sealed run is one sealed run. It says nothing about other inputs. A margin entry is the dictionary line a word is

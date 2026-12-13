@@ -2,9 +2,10 @@
  "v": "kar-light-context-seal/1",
  "note": "every file that can change a result, frozen before the sealed run",
  "files": {
-  "kernel.mjs": "5c5515aed01012796909ab7d680adedbbb635ef40ced1af001cd306341ef7318",
-  "src/claims.mjs": "54c224e102541fdd1b84f2f831f734ff56ee4b7bac716154508ec085acb82a85",
+  "kernel.mjs": "52d56ea5e7fa422fd4bb06c65a732b54556c77312179105847527f9837e28338",
+  "src/claims.mjs": "846a3bdde08d2402e92b46ae3b84ba2f3c382bf9570fa272a79855dc2d3a8f24",
   "data/dict.txt": "953739f005be4dff502444ff5bb6c0cce61e148d533bc28c4a807c9e6791e50b",
-  "CLAIMS.md": "5bafa04b660565d242381fd5476ecff63658b66cb29f77f97bdd10d50dfed67f"
+  "data/wordnet.json": "1942e4b4e2a53d593cd6d25f2a4b6f57f4c502b8fe0c92464b8e4816ca544161",
+  "CLAIMS.md": "0bb105a2ba5a6a2fbc6c6bb5eeac77ee447f33bffd47b6ae1d4cf7526a461949"
  }
 }

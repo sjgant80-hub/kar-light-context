@@ -1,12 +1,12 @@
 {
  "witness": "v0.6",
- "total": 59,
- "killed": 59,
+ "total": 76,
+ "killed": 76,
  "clean": true,
  "files": {
   "kernel.mjs": {
-   "total": 47,
-   "killed": 47,
+   "total": 64,
+   "killed": 64,
    "ignored": 0,
    "clean": true
   },

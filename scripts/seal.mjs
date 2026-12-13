@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const sha = (b) => createHash('sha256').update(b).digest('hex');
-export const sealed = () => ['kernel.mjs', ...readdirSync('src').filter((f) => f.endsWith('.mjs')).sort().map((f) => `src/${f}`), 'data/dict.txt', 'CLAIMS.md'];
+export const sealed = () => ['kernel.mjs', ...readdirSync('src').filter((f) => f.endsWith('.mjs')).sort().map((f) => `src/${f}`), 'data/dict.txt', 'data/wordnet.json', 'CLAIMS.md'];
 if (process.argv[1] && process.argv[1].endsWith('seal.mjs')) {
   if (process.argv[2] === '--check') {
     if (!existsSync('SEAL.json')) { console.log('no seal yet: nothing sealed can have changed'); process.exit(0); }

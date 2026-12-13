@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Light in Context</title>
-<meta name="description" content="Paste any text. Every word the public LIGHT dictionary already holds shows up in the margin with the dictionary line it is remembered by. Runs on your device, offline, no model, no network.">
+<meta name="description" content="Paste any text. Every word the public LIGHT dictionary already holds shows up in the margin with its Princeton WordNet meaning and the dictionary lines it appears in. Runs on your device, offline, no model, no network.">
 <meta name="theme-color" content="#02070c">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -26,6 +26,11 @@ mark.hit.on,.mrow.on{outline:2px solid var(--cyan);outline-offset:1px}
 .mrow .echo{font:500 12px/1.5 var(--mono);color:var(--soft);margin-top:3px;overflow-wrap:anywhere}
 .mrow .at{color:var(--muted)}
 .mrow .more{color:var(--muted)}
+.mean{margin-top:5px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.mean .src{display:block;font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+.mean .sense{margin:2px 0}
+.mean .sense i{font:600 11px var(--mono);color:var(--cyan);font-style:normal;margin-right:4px}
+.mean.none{color:var(--muted);font-size:12px}
 .ctrl{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:12px 0}
 .ctrl input[type=number]{width:96px}
 .empty{color:var(--muted);font:500 13px var(--mono)}
@@ -57,7 +62,7 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · Light in Context</p>
     <h1>Every word LIGHT knows, <em>where you read it.</em></h1>
-    <p class="sub">Paste any text. Each word that LIGHT's public dictionary already holds is marked, and the dictionary line it is remembered by appears beside it. It is a plain lookup: no model, no network, nothing sent anywhere.</p>
+    <p class="sub">Paste any text. Each word that LIGHT's public dictionary already holds is marked, with its real meaning from Princeton WordNet and the dictionary lines it appears in. A plain lookup: no model, no network, nothing sent anywhere.</p>
     <div class="cta"><a class="btn primary" href="#try">Try it on your text →</a><a class="btn ghost" href="#result">See the sealed run</a></div>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
@@ -69,7 +74,7 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
     <h2 class="claim reveal">Your text stays in this tab. <b>The margin fills as you type.</b></h2>
     <div class="glass reveal" style="text-align:left">
       <h3>Read a passage with LIGHT</h3>
-      <p class="hint">Gold marks a word's first appearance, cyan its repeats. Click a mark or a margin entry to light up its partner.</p>
+      <p class="hint">Gold marks a word's first appearance, cyan its repeats. Each margin entry gives its WordNet meaning, then where the dictionary uses it. Click a mark or an entry to light up its partner.</p>
       <label for="text">Your passage</label>
       <textarea id="text" rows="7" spellcheck="false" aria-describedby="stats">Paste or type here.</textarea>
       <div class="ctrl">
@@ -88,7 +93,7 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
     <ol class="steps reveal">
       <li><b>Paste</b> any text into the box, or load a sample.</li>
       <li><b>Read the colour.</b> Gold is the first time LIGHT sees a word, cyan its repeats. Plain text is a word the dictionary does not hold.</li>
-      <li><b>Read the margin.</b> Each entry gives the word, how many dictionary lines carry it, and the line LIGHT remembers it by.</li>
+      <li><b>Read the margin.</b> Each entry gives the word, its meaning from WordNet, how many dictionary lines carry it, and the lines LIGHT remembers it by.</li>
       <li><b>Tune it.</b> Raise the "ignore" number to see common words too, or lower it to keep only rare ones.</li>
     </ol>
   </div>
@@ -117,8 +122,9 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
     <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>One sealed run is one sealed run.</b> It read five documents. It says nothing about yours, and it does not say the dictionary will find much in them.</p>
-      <p><b>A "meaning" here is a line of context, not a definition.</b> LIGHT's dictionary is text it reads before it encodes. It holds no glossary, so the margin is a concordance: it shows how the estate wrote the word, in up to three lines, nothing more.</p>
-      <p><b>There is no meanings dictionary behind it.</b> Real definitions need a sourced open dictionary or a model. The estate's own glossaries hold under twenty single-word terms, several of them game keywords, so too few and too bound to one domain to show as meanings: none is used, and none is invented.</p>
+      <p><b>Meanings are Princeton WordNet's, not a model's.</b> WordNet 3.0 is a hand-built English dictionary. LIGHT's own dictionary holds no definitions, so the margin shows WordNet's gloss for the word, then up to three lines of how the estate wrote it.</p>
+      <p><b>It does not choose the sense that fits your sentence.</b> A word with several senses shows its three most common (by WordNet's own counts) and says how many it has. The one you meant may be further down.</p>
+      <p><b>Base forms are found by rules.</b> "Logged" finds "log". Irregular forms such as "mice" or "went" are not found, because WordNet's exception lists are not bundled. A rule can pick the wrong base ("passed" finds "passe", an unrelated adjective), which is why the margin names the base it used. A word WordNet does not hold shows only its dictionary lines.</p>
       <p><b>It is not a spell checker, a translator or a named-entity finder.</b> It does not stem, so "alarms" and "alarm" are different words. It reads letters from any alphabet and ignores words under four letters.</p>
       <p><b>The dictionary is mostly technical English.</b> Ordinary prose gets few marks; code, configuration and product text get many.</p>
       <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
@@ -132,11 +138,11 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
     <h2 class="claim reveal">Open any section. <b>None of it needs the repository.</b></h2>
 
 <details class="doc" id="how"><summary>How it works — traced from a real run</summary><div class="in">
-<p>Five steps, all of them in the gated file <code>kernel.mjs</code>. The trace below is not a mock-up: your browser ran the kernel on the sentence shown, just now, and wrote down what each step did.</p>
+<p>Five steps, all of them in the gated file <code>kernel.mjs</code>, and WordNet's meanings read from one data file. The trace below is not a mock-up: your browser ran the kernel on the sentence shown, just now, and wrote down what each step did.</p>
 <svg class="diag" viewBox="0 0 760 118" role="img" aria-label="Five boxes joined by arrows: the dictionary is built into an index once; a passage is cut into words; each word is looked up; common words are set aside; each known word gets its echo line in the margin.">
 <rect x="4" y="30" width="128" height="58" rx="8"/><text x="68" y="55" text-anchor="middle">1 INDEX</text><text class="s" x="68" y="73" text-anchor="middle">once, at load</text>
 <rect x="156" y="30" width="128" height="58" rx="8"/><text x="220" y="55" text-anchor="middle">2 CUT</text><text class="s" x="220" y="73" text-anchor="middle">words, 4+ letters</text>
-<rect x="308" y="30" width="128" height="58" rx="8"/><text x="372" y="55" text-anchor="middle">3 LOOK UP</text><text class="s" x="372" y="73" text-anchor="middle">is it in the index?</text>
+<rect x="308" y="30" width="128" height="58" rx="8"/><text x="372" y="55" text-anchor="middle">3 LOOK UP</text><text class="s" x="372" y="73" text-anchor="middle">index + WordNet</text>
 <rect x="460" y="30" width="128" height="58" rx="8"/><text x="524" y="55" text-anchor="middle">4 FILTER</text><text class="s" x="524" y="73" text-anchor="middle">too common? skip</text>
 <rect x="612" y="30" width="144" height="58" rx="8"/><text x="684" y="55" text-anchor="middle">5 ECHO</text><text class="s" x="684" y="73" text-anchor="middle">line into the margin</text>
 <path d="M132 59h24M284 59h24M436 59h24M588 59h24"/><path d="M150 54l6 5-6 5M302 54l6 5-6 5M454 54l6 5-6 5M606 54l6 5-6 5"/>
@@ -145,14 +151,15 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 <h4>What each step does</h4>
 <p><b>1 Index.</b> The dictionary is read line by line. For every word of four or more letters the kernel keeps how many lines carry it (df) and the three lines that remember it best: a line holding two or more different words beats a bare word, then the shorter line wins, then the earlier. The same text on two lines counts once.</p>
 <p><b>2 Cut.</b> The passage is cut into runs of letters, lower-cased, keeping those of 4 to 40 letters, with exact positions so the original text can be rebuilt.</p>
-<p><b>3 Look up.</b> Each word is a plain dictionary lookup. There is no scoring, no model and no guess.</p>
+<p><b>3 Look up.</b> Each word is a plain dictionary lookup. There is no scoring, no model and no guess. If it is held, WordNet is asked for its meaning: the word itself first, then the base forms WordNet's own detachment rules give (logged, log).</p>
 <p><b>4 Filter.</b> A word that sits in more than 40 dictionary lines (you can change that) is boilerplate such as "https" or "version", not a meaning. It is counted and left unmarked.</p>
-<p><b>5 Echo.</b> The word's best line, and up to two more, go into the margin, each cut to a 72-character window around the word when it is longer. The page shows it as text, escaped, so pasted markup cannot run.</p>
+<p><b>5 Echo.</b> The margin gets the word's WordNet senses first (the three most common, with the total), then its best dictionary line and up to two more, each cut to a 72-character window around the word when it is longer. The page shows it as text, escaped, so pasted markup cannot run.</p>
 </div></details>
 
 <details class="doc" id="blueprint"><summary>Blueprint — how it is built, organ by organ</summary><div class="in">
 <table><tr><th>Organ</th><th>What it is</th><th>How it is held</th></tr>
 <tr><td><code>kernel.mjs</code></td><td>The whole of the logic: cut, index, look up, echo, rebuild, escape. Pure and total.</td><td>Mutation-gated: every mutant killed. Fuzzed with garbage; it never throws.</td></tr>
+<tr><td><code>data/wordnet.json</code>, <code>WORDNET-LICENSE.txt</code></td><td>The meanings: for each word the page can mark, its three most common senses from Princeton WordNet 3.0, with the total. The licence travels with it.</td><td>Built by <code>scripts/make-wordnet.mjs</code> from the downloaded database (its SHA-256 is recorded). Sealed.</td></tr>
 <tr><td><code>data/dict.txt</code></td><td>The dictionary text: about 4,200 lines of the public LIGHT dictionary (v2), less the lines this page does not republish.</td><td>Built by <code>scripts/make-dict.mjs</code>, which counts what it drops.</td></tr>
 <tr><td><code>src/claims.mjs</code></td><td>The six claims and how a recorded run is judged against them.</td><td>Mutation-gated; sealed before the run.</td></tr>
 <tr><td><code>scripts/run.mjs</code></td><td>Reads five real documents and re-checks every mark against the dictionary text without using the kernel's own lookup.</td><td>Writes <code>data/run.json</code> with the seal's hash.</td></tr>
@@ -185,7 +192,7 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 
 <details class="doc" id="brochure"><summary>Brochure — the case for a buyer, with nothing hedged</summary><div class="in">
 <h4>What you are buying</h4>
-<p>A single web page that reads text against a fixed vocabulary and annotates it, on your own device, for nothing. It is MIT-licensed: you may use, copy, change and resell it. The licence holder is Simon Gant; it was built by Kar and is supplied by AI Native Solutions.</p>
+<p>A single web page that reads text against a fixed vocabulary and annotates it with real WordNet meanings, on your own device, for nothing. WordNet 3.0 is © Princeton University and used under its own licence, which travels with the page. The rest is MIT-licensed: you may use, copy, change and resell it. The licence holder is Simon Gant; it was built by Kar and is supplied by AI Native Solutions.</p>
 <h4>What it does for each role</h4>
 <table><tr><th>Role</th><th>Benefit</th></tr>
 <tr><td>CEO</td><td>Shows, in a way anyone can see, that the estate's shared vocabulary is real and measurable: how much of a document is language the estate already speaks.</td></tr>
@@ -199,7 +206,7 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 <tr><td>Licence</td><td>MIT, free</td><td>Typically per seat, per call or per month; ask the vendor for current rates</td></tr>
 <tr><td>Where your text goes</td><td>Nowhere: it stays in the tab</td><td>To the vendor's servers</td></tr>
 <tr><td>Works offline</td><td>Yes, after one visit</td><td>Normally no</td></tr>
-<tr><td>What it understands</td><td>Exactly one thing: whether a word is in this dictionary</td><td>Much more: grammar, entities, topics. That is real value this page does not have.</td></tr></table>
+<tr><td>What it understands</td><td>Two things: whether a word is in this dictionary, and what WordNet says it means (three senses at most, not matched to your sentence)</td><td>Much more: grammar, entities, topics. That is real value this page does not have.</td></tr></table>
 <p>No saving figure is quoted. Any figure would depend on rates this page cannot source and a volume it cannot know. The honest statement is that this costs nothing, and that it does far less than the paid tools.</p>
 <h4>Security, compliance and data protection</h4>
 <p><b>Data in:</b> only what you paste. <b>Data out:</b> none: the page's content security policy allows connections to its own origin only, and it never writes to storage or cookies. <b>Personal data:</b> because nothing is transmitted or stored, the page does not process personal data on anyone's server. <b>Supply chain:</b> no third-party script, font service or analytics; fonts are served from the page itself. <b>Injection:</b> pasted text is escaped before it is shown, and a test pins that.</p>
@@ -207,7 +214,8 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 <p>Serve four static files from anything that serves files, or open the page from disk. There is no server, no database and no account. Support is the public repository: there is no service-level agreement and no helpdesk, and you own the copy you take.</p>
 <h4>Risks answered straight</h4>
 <table><tr><th>Risk</th><th>Answer</th></tr>
-<tr><td>"The meanings are not definitions."</td><td>Correct. An echo is the dictionary line a word is remembered by. Treat it as a usage example.</td></tr>
+<tr><td>"It shows senses, not the sense I meant."</td><td>Correct. It shows WordNet's three most common senses and how many there are. Choosing between them needs understanding of the sentence, which this page does not have.</td></tr>
+<tr><td>"Irregular words are missed."</td><td>Correct. "Logged" finds "log"; "mice" and "went" do not, because WordNet's exception lists are not bundled.</td></tr>
 <tr><td>"Everyday prose barely gets marked."</td><td>Correct. The dictionary is technical text; the sealed run includes a speech and a licence so you can see the spread.</td></tr>
 <tr><td>"No stemming, no other languages' grammar."</td><td>Correct. It matches whole lower-cased words of four or more letters.</td></tr>
 <tr><td>"One run, five documents."</td><td>Correct. The page lets you rerun the judgement; it does not claim more than the sample.</td></tr>
@@ -225,13 +233,14 @@ svg.diag path{stroke:var(--cyan);stroke-width:1.4;fill:none}
 <tr><td>Writer</td><td>A sample, then Clear, then an empty box.</td><td>After Clear the margin said "Nothing here is in the dictionary yet", which was untrue of an empty box.</td><td>An empty box now says "The margin fills as you type." Checked after Clear.</td></tr>
 <tr><td>Board member</td><td>Judge it again, all six claims, the page opened with no server.</td><td>Opened from a file, the receipts could not fetch the recorded run and fell back to "sealing now".</td><td>The run is embedded in the page as a fallback. Checked by building the page over a folder with no data files: the receipts still show 3245 → 2120.</td></tr></table>
 <p>The blueprint also quoted a dictionary size one line off the count the page reports; it now matches.</p>
+<p><b>Second pass, after WordNet meanings were added.</b> Writer: pasted the Gettysburg sample and got WordNet meanings for 7 of its 9 margin words; the other 2 fell back to their dictionary lines with a plain note saying so. Engineer: typed "tests" and "jobs" and saw them resolved as "test" and "job", with "3 of 13 senses" and "3 of 17 senses" so the total is not hidden. CISO: the network log still showed requests only to the page's own files. Board member: asked where the meanings come from, and found the credit in the footer, in the limits, and in the licence file. One gap found and written into the limits: a rule can pick the wrong base for an inflected word ("passed" finds "passe"), and the margin names the base it used.</p>
 </div></details>
   </div>
 </section>
 
 <footer>
   <div class="wrap frow">
-    <div><div class="brand">Light in Context</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div><div class="brand">Light in Context</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Word meanings: Princeton WordNet 3.0, © 2006 Princeton University, used under the <a href="WORDNET-LICENSE.txt">WordNet licence</a> (<a href="https://wordnet.princeton.edu/">wordnet.princeton.edu</a>).<br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
     <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
   </div>
 </footer>

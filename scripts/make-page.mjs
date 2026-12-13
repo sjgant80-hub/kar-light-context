@@ -45,7 +45,7 @@ export function build(root = '.') {
     const { code, names } = body(read(file), file);
     return `// ${file}, inlined byte for byte (imports read the scopes above; export removed)\nconst ${ns} = (() => {\n${code}\nreturn { ${names.join(', ')} };\n})();`;
   }).join('\n\n');
-  return read('page/template.html').replace('/*HOUSE_CSS*/', () => read('vendor/house/house.css').trim()).replace('/*KERNELS*/', () => kernels).replace('/*DICT*/', () => `// data/dict.txt, embedded: the dictionary the kernel reads\nconst DICT_TEXT = ${JSON.stringify(read('data/dict.txt')).split('</').join('<\\/')};\n// the recorded run, embedded as a fallback for when the page is opened from disk and cannot fetch its own files\nconst RUN_EMBED = ${embedRun(read)};`).replace('/*APP*/', () => read('page/app.js').trim());
+  return read('page/template.html').replace('/*HOUSE_CSS*/', () => read('vendor/house/house.css').trim()).replace('/*KERNELS*/', () => kernels).replace('/*DICT*/', () => `// data/dict.txt, embedded: the dictionary the kernel reads\nconst DICT_TEXT = ${JSON.stringify(read('data/dict.txt')).split('</').join('<\\/')};\n// data/wordnet.json, embedded: the meanings (Princeton WordNet 3.0, used under its licence: WORDNET-LICENSE.txt)\nconst WORDNET = ${JSON.stringify(JSON.parse(read('data/wordnet.json'))).split('</').join('<\\/')};\n// the recorded run, embedded as a fallback for when the page is opened from disk and cannot fetch its own files\nconst RUN_EMBED = ${embedRun(read)};`).replace('/*APP*/', () => read('page/app.js').trim());
 }
 
 const escText = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));

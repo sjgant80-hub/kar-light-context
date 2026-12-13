@@ -14,8 +14,8 @@ const DICT = [
 const ix = N.build(DICT);
 
 test('constants are pinned', () => {
-  assert.deepEqual([N.MIN_LEN, N.MAX_LEN, N.MAX_DF, N.CONTEXTS, N.ECHO, N.MAX_TEXT, N.MAX_DICT], [4, 40, 40, 3, 72, 200000, 5000000]);
-  assert.deepEqual(Object.keys(K), ['MIN_LEN', 'MAX_LEN', 'MAX_DF', 'CONTEXTS', 'ECHO', 'MAX_TEXT', 'MAX_DICT', 'tokens', 'build', 'annotate', 'segments', 'toHtml', 'escapeHtml']);
+  assert.deepEqual([N.MIN_LEN, N.MAX_LEN, N.MAX_DF, N.CONTEXTS, N.SENSES, N.ECHO, N.MAX_TEXT, N.MAX_DICT], [4, 40, 40, 3, 3, 72, 200000, 5000000]);
+  assert.deepEqual(Object.keys(K), ['MIN_LEN', 'MAX_LEN', 'MAX_DF', 'CONTEXTS', 'SENSES', 'ECHO', 'MAX_TEXT', 'MAX_DICT', 'tokens', 'lemmas', 'senses', 'build', 'annotate', 'segments', 'toHtml', 'escapeHtml']);
 });
 
 test('tokens: letters only, lower-cased, 4 to 40 long, with exact offsets', () => {
@@ -71,9 +71,9 @@ test('annotate: marks known words with their echo, once in the margin', () => {
     ['alarm', 20, 25, 3, 4, 'alarm indication visible at all layers', true],
     ['pension', 27, 34, 2, 1, 'pension ceiling', false]]);
   assert.deepEqual(r.margin, [
-    { word: 'pension', df: 2, at: 1, echo: 'pension ceiling', more: [{ at: 6, echo: 'the pension' }], count: 2 },
-    { word: 'alarm', df: 3, at: 4, echo: 'alarm indication visible at all layers', more: [{ at: 3, echo: 'alarm' }], count: 1 }]);
-  assert.deepEqual(r.stats, { tokens: 4, marked: 3, distinct: 2, common: 0, unknown: 1, pct: 75 });
+    { word: 'pension', df: 2, at: 1, echo: 'pension ceiling', more: [{ at: 6, echo: 'the pension' }], means: null, count: 2 },
+    { word: 'alarm', df: 3, at: 4, echo: 'alarm indication visible at all layers', more: [{ at: 3, echo: 'alarm' }], means: null, count: 1 }]);
+  assert.deepEqual(r.stats, { tokens: 4, marked: 3, distinct: 2, meant: 0, common: 0, unknown: 1, pct: 75 });
 });
 
 test('annotate: the common-word cap, and what counts as known', () => {
@@ -89,8 +89,8 @@ test('annotate: the common-word cap, and what counts as known', () => {
 });
 
 test('annotate: empty and unmatched passages, and the percentage rounds', () => {
-  assert.deepEqual(N.annotate(ix, '').stats, { tokens: 0, marked: 0, distinct: 0, common: 0, unknown: 0, pct: 0 });
-  assert.deepEqual(N.annotate(ix, 'nothing known here').stats, { tokens: 3, marked: 0, distinct: 0, common: 0, unknown: 3, pct: 0 });
+  assert.deepEqual(N.annotate(ix, '').stats, { tokens: 0, marked: 0, distinct: 0, meant: 0, common: 0, unknown: 0, pct: 0 });
+  assert.deepEqual(N.annotate(ix, 'nothing known here').stats, { tokens: 3, marked: 0, distinct: 0, meant: 0, common: 0, unknown: 3, pct: 0 });
   assert.equal(N.annotate(ix, 'pension nope nope').stats.pct, 33);
   assert.equal(N.annotate(ix, 'pension pension nope').stats.pct, 67);
   assert.equal(N.annotate(ix, 'pension').stats.pct, 100);
@@ -122,6 +122,73 @@ test('annotate: a margin entry carries up to two more contexts, each windowed li
   assert.equal(m.echo, 'needle alpha'); assert.equal(m.df, 3);
   assert.deepEqual(N.annotate(N.build('needle only here'), 'needle').margin[0].more, []);
   assert.equal(N.annotate(d, 'needle needle').margin[0].count, 2);
+});
+
+const WN = { words: {
+  alarm: { n: 6, s: [['n', 'fear resulting from the awareness of danger'], ['n', 'a device that signals'], ['v', 'fill with apprehension'], ['v', 'a fourth sense']] },
+  pension: { n: 2, s: [['n', 'a regular payment'], ['v', 'grant a pension to']] },
+  log: { n: 9, s: [['n', 'a written record']] },
+  stop: { n: 1, s: [['v', 'cease']] },
+  bad1: { n: 1, s: [['n', '']] }, bad2: { n: 1, s: 'x' }, bad3: 5, bad4: { n: 1, s: [[1, 'x'], null, ['n']] },
+  odd: { n: 'many', s: [['a', 'strange']] }, few: { n: 1, s: [['n', 'one'], ['n', 'two']] },
+} };
+
+test('lemmas: the word first, then the base forms the detachment rules give, once each', () => {
+  assert.deepEqual(N.lemmas('Alarms'), ['alarms', 'alarm']);
+  assert.deepEqual(N.lemmas('buses'), ['buses', 'buse', 'bus']);
+  assert.deepEqual(N.lemmas('churches'), ['churches', 'churche', 'church']);
+  assert.deepEqual(N.lemmas('boxes'), ['boxes', 'boxe', 'box']);
+  assert.deepEqual(N.lemmas('quizzes'), ['quizzes', 'quizze', 'quizz']);
+  assert.deepEqual(N.lemmas('dishes'), ['dishes', 'dishe', 'dish']);
+  assert.deepEqual(N.lemmas('women'), ['women', 'woman']);
+  assert.deepEqual(N.lemmas('cities'), ['cities', 'citie', 'city', 'citi']);
+  assert.deepEqual(N.lemmas('stopped'), ['stopped', 'stoppe', 'stopp', 'stop']);
+  assert.deepEqual(N.lemmas('running'), ['running', 'runne', 'runn', 'run']);
+  assert.deepEqual(N.lemmas('making'), ['making', 'make', 'mak']);
+  assert.deepEqual(N.lemmas('bigger'), ['bigger', 'bigg', 'big', 'bigge']);
+  assert.deepEqual(N.lemmas('biggest'), ['biggest', 'bigg', 'big', 'bigge']);
+  assert.deepEqual(N.lemmas('happiest'), ['happiest', 'happi', 'happie', 'happy']);
+  assert.deepEqual(N.lemmas('happier'), ['happier', 'happi', 'happie', 'happy']);
+  assert.deepEqual(N.lemmas('mice'), ['mice']);
+  assert.deepEqual(N.lemmas('as'), ['as']); assert.deepEqual(N.lemmas('bus'), ['bus']); assert.deepEqual(N.lemmas('ass'), ['ass']);
+  assert.deepEqual(N.lemmas('abs'), ['abs']);       // a base shorter than three letters is not a word
+  assert.deepEqual(N.lemmas('gas'), ['gas']); assert.deepEqual(N.lemmas('buss'), ['buss', 'bus']);
+  assert.deepEqual(N.lemmas('seed'), ['seed', 'see']);
+  assert.deepEqual(N.lemmas('ring'), ['ring']);
+  for (const bad of [null, undefined, 5, {}, []]) assert.deepEqual(N.lemmas(bad), []);
+});
+
+test('senses: the first lemma WordNet holds, its most common senses, and the total', () => {
+  assert.deepEqual(N.senses(WN, 'alarm'), { lemma: 'alarm', total: 6, list: [{ pos: 'n', gloss: 'fear resulting from the awareness of danger' }, { pos: 'n', gloss: 'a device that signals' }, { pos: 'v', gloss: 'fill with apprehension' }] });
+  assert.equal(N.senses(WN, 'alarms').lemma, 'alarm');
+  assert.deepEqual(N.senses(WN, 'logged'), { lemma: 'log', total: 9, list: [{ pos: 'n', gloss: 'a written record' }] });
+  assert.equal(N.senses(WN, 'stopped').lemma, 'stop');
+  assert.equal(N.senses(WN, 'unknown'), null); assert.equal(N.senses(WN, ''), null);
+  assert.equal(N.senses(WN, 'constructor'), null); assert.equal(N.senses(WN, '__proto__'), null); assert.equal(N.senses(WN, 'hasownproperty'), null);
+  for (const w of ['bad1', 'bad2', 'bad3', 'bad4']) assert.equal(N.senses(WN, w), null, w);
+  assert.deepEqual(N.senses(WN, 'odd'), { lemma: 'odd', total: 1, list: [{ pos: 'a', gloss: 'strange' }] });
+  assert.deepEqual(N.senses(WN, 'few'), { lemma: 'few', total: 2, list: [{ pos: 'n', gloss: 'one' }, { pos: 'n', gloss: 'two' }] });
+  assert.equal(N.senses({ words: { zero: { n: 0, s: [['n', 'a'], ['n', 'b']] } } }, 'zero').total, 2, 'a total below the senses shown is the senses shown');
+  assert.equal(N.senses({ words: { zero: { n: 2, s: [['n', 'a'], ['n', 'b']] } } }, 'zero').total, 2);
+  assert.equal(N.senses({ words: { zero: { n: 1.5, s: [['n', 'a']] } } }, 'zero').total, 1);
+  for (const bad of [null, undefined, 5, 'x', [], {}, { words: null }, { words: [] }, { words: 'x' }]) assert.equal(N.senses(bad, 'alarm'), null);
+  for (const bad of [null, undefined, 5, {}, []]) assert.equal(N.senses(WN, bad), null);
+});
+
+test('build and annotate: meanings lead when WordNet holds the word, the concordance stays', () => {
+  const d = N.build('alarm bell\nthe pension\nlogged event', WN);
+  assert.equal(d.wn, WN);
+  for (const bad of [undefined, null, 5, 'x', [], {}, { words: null }, { words: [] }]) assert.equal(N.build('alarm bell', bad).wn, null);
+  const r = N.annotate(d, 'Alarms and pension, logged. Nothing known: event.');
+  const by = Object.fromEntries(r.margin.map((m) => [m.word, m]));
+  assert.equal(by.pension.means.lemma, 'pension'); assert.equal(by.logged.means.lemma, 'log'); assert.equal(by.logged.echo, 'logged event');
+  assert.equal(by.event.means, null); assert.equal(by.event.echo, 'logged event');
+  assert.equal(r.margin.find((m) => m.word === 'alarms'), undefined, 'alarms is not a dictionary word, only alarm is');
+  assert.equal(r.stats.meant, 2); assert.equal(r.stats.distinct, 3);
+  const none = N.annotate(N.build('alarm bell'), 'alarm bell');
+  assert.equal(none.margin[0].means, null); assert.equal(none.stats.meant, 0);
+  const again = N.annotate(d, 'pension pension pension');
+  assert.equal(again.margin.length, 1); assert.equal(again.margin[0].means.total, 2);
 });
 
 test('annotate: refuses what it cannot read', () => {

@@ -7,8 +7,10 @@
 // reappears, annotated, where it is read. A word in more than MAX_DF lines is boilerplate, not a meaning, and is left alone.
 //
 //   tokens(text)                 → [{ word, start, end }]   the words of a text (letters, lower-cased, 4 to 40 long)
-//   build(dictText)              → { ok, lines, words } | { ok:false, why }
-//   annotate(index, passage, maxDf?) → { ok, notes, margin, stats } | { ok:false, why }   each margin entry: the best line, and up to two more
+//   build(dictText, wordnet?)    → { ok, lines, words, wn } | { ok:false, why }   wordnet: { words: { lemma: { n, s: [[pos, gloss], ...] } } }, the meanings, when there are any
+//   lemmas(word)                 → the word and the base forms WordNet's detachment rules give it, deterministically (no exceptions list, no model)
+//   senses(wn, word)             → { lemma, total, list: [{ pos, gloss }] } | null   the first lemma WordNet holds; the SENSES most common senses
+//   annotate(index, passage, maxDf?) → { ok, notes, margin, stats } | { ok:false, why }   each margin entry: its meanings (or null), the best line, and up to two more
 //   segments(passage, notes)     → [{ text, word?, first? }]   the passage cut into plain and marked runs
 //   toHtml(segments)             → the runs as escaped HTML, each marked word in <mark>
 //   escapeHtml(s)                → s with & < > " ' made safe
@@ -16,11 +18,15 @@ export const MIN_LEN = 4;
 export const MAX_LEN = 40;
 export const MAX_DF = 40;
 export const CONTEXTS = 3;
+export const SENSES = 3;
 export const ECHO = 72;
 export const MAX_TEXT = 200000;
 export const MAX_DICT = 5000000;
 
 const isStr = (x) => typeof x === 'string';
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+// WordNet's detachment rules (its morphy), all parts of speech at once: [ending, what replaces it]
+const RULES = [['s', ''], ['ses', 's'], ['xes', 'x'], ['zes', 'z'], ['ches', 'ch'], ['shes', 'sh'], ['men', 'man'], ['ies', 'y'], ['es', 'e'], ['es', ''], ['ed', 'e'], ['ed', ''], ['ing', 'e'], ['ing', ''], ['er', ''], ['est', ''], ['er', 'e'], ['est', 'e'], ['ier', 'y'], ['iest', 'y']];
 
 export function tokens(text) {
   if (!isStr(text)) return [];
@@ -32,7 +38,31 @@ export function tokens(text) {
   return out;
 }
 
-export function build(dict) {
+export function lemmas(word) {
+  if (!isStr(word)) return [];
+  const w = word.toLowerCase(), out = [w];
+  for (const [suffix, by] of RULES) {
+    if (!w.endsWith(suffix)) continue;
+    const base = w.slice(0, w.length - suffix.length) + by;
+    if (base.length < 3) continue;
+    out.push(base);
+    if (['ed', 'ing', 'er', 'est'].includes(suffix) && by === '' && /([^aeiou])\1$/.test(base)) out.push(base.slice(0, -1));   // stopped, running, bigger: the doubled letter goes
+  }
+  return [...new Set(out)];
+}
+
+export function senses(wn, word) {
+  if (!isObj(wn) || !isObj(wn.words)) return null;
+  for (const lemma of lemmas(word)) {
+    if (!Object.prototype.hasOwnProperty.call(wn.words, lemma)) continue;
+    const e = wn.words[lemma];
+    const list = isObj(e) && Array.isArray(e.s) ? e.s.filter((x) => Array.isArray(x) && isStr(x[0]) && isStr(x[1]) && x[1] !== '').slice(0, SENSES).map((x) => ({ pos: x[0], gloss: x[1] })) : [];
+    if (list.length > 0) return { lemma, total: Math.max(list.length, Number.isInteger(e.n) ? e.n : 0), list };
+  }
+  return null;
+}
+
+export function build(dict, wordnet) {
   if (!isStr(dict)) return { ok: false, why: 'the dictionary must be text' };
   if (dict.length > MAX_DICT) return { ok: false, why: 'the dictionary is too large' };
   const words = new Map();
@@ -52,7 +82,7 @@ export function build(dict) {
       words.set(w, e);
     }
   });
-  return { ok: true, lines, words };
+  return { ok: true, lines, words, wn: isObj(wordnet) && isObj(wordnet.words) ? wordnet : null };
 }
 
 const valid = (ix) => ix !== null && typeof ix === 'object' && ix.ok === true && ix.words instanceof Map;
@@ -77,13 +107,13 @@ export function annotate(index, passage, maxDf) {
     const m = margin.get(t.word), first = m === undefined;
     const best = e.top[0];
     notes.push({ word: t.word, start: t.start, end: t.end, df: e.df, at: best.at, echo: echo(best.line, t.word), first });
-    if (first) margin.set(t.word, { word: t.word, df: e.df, at: best.at, echo: echo(best.line, t.word), more: e.top.slice(1).map((x) => ({ at: x.at, echo: echo(x.line, t.word) })), count: 1 });
+    if (first) margin.set(t.word, { word: t.word, df: e.df, at: best.at, echo: echo(best.line, t.word), more: e.top.slice(1).map((x) => ({ at: x.at, echo: echo(x.line, t.word) })), means: senses(index.wn, t.word), count: 1 });
     else m.count++;
   }
   const marked = notes.length;
   return {
     ok: true, notes, margin: [...margin.values()],
-    stats: { tokens: toks.length, marked, distinct: margin.size, common, unknown, pct: toks.length === 0 ? 0 : Math.round((100 * marked) / toks.length) },
+    stats: { tokens: toks.length, marked, distinct: margin.size, meant: [...margin.values()].filter((m) => m.means !== null).length, common, unknown, pct: toks.length === 0 ? 0 : Math.round((100 * marked) / toks.length) },
   };
 }
 
@@ -116,4 +146,4 @@ export function toHtml(segs) {
     : `<mark class="${s.first ? 'hit first' : 'hit'}" data-w="${escapeHtml(s.word)}">${escapeHtml(s.text)}</mark>`)).join('');
 }
 
-export default { MIN_LEN, MAX_LEN, MAX_DF, CONTEXTS, ECHO, MAX_TEXT, MAX_DICT, tokens, build, annotate, segments, toHtml, escapeHtml };
+export default { MIN_LEN, MAX_LEN, MAX_DF, CONTEXTS, SENSES, ECHO, MAX_TEXT, MAX_DICT, tokens, lemmas, senses, build, annotate, segments, toHtml, escapeHtml };

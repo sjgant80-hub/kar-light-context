@@ -1,6 +1,6 @@
 {
  "v": "kar-light-context-run/1",
- "seal": "2362d1e0c2f368bb8b927c8c414f97d567e8b5f35b8776011b30ee074060ef45",
+ "seal": "c6389e46038a2406b497afe2cf9a3370aa7a8ca3634bdf620e5d7228599c992e",
  "dict": "953739f005be4dff502444ff5bb6c0cce61e148d533bc28c4a807c9e6791e50b",
  "planned": 5,
  "records": [
@@ -9,9 +9,11 @@
    "tokens": 155,
    "marked": 78,
    "distinct": 44,
+   "meant": 36,
    "pct": 50,
    "inDict": true,
    "echoOk": true,
+   "meansOk": true,
    "roundTrip": true,
    "repeat": true
   },
@@ -20,9 +22,11 @@
    "tokens": 451,
    "marked": 322,
    "distinct": 172,
+   "meant": 156,
    "pct": 71,
    "inDict": true,
    "echoOk": true,
+   "meansOk": true,
    "roundTrip": true,
    "repeat": true
   },
@@ -31,9 +35,11 @@
    "tokens": 641,
    "marked": 400,
    "distinct": 159,
+   "meant": 144,
    "pct": 62,
    "inDict": true,
    "echoOk": true,
+   "meansOk": true,
    "roundTrip": true,
    "repeat": true
   },
@@ -42,9 +48,11 @@
    "tokens": 89,
    "marked": 47,
    "distinct": 32,
+   "meant": 28,
    "pct": 53,
    "inDict": true,
    "echoOk": true,
+   "meansOk": true,
    "roundTrip": true,
    "repeat": true
   },
@@ -53,9 +61,11 @@
    "tokens": 1909,
    "marked": 1273,
    "distinct": 422,
+   "meant": 382,
    "pct": 67,
    "inDict": true,
    "echoOk": true,
+   "meansOk": true,
    "roundTrip": true,
    "repeat": true
   }
