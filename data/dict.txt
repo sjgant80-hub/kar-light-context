@@ -1171,7 +1171,6 @@ R1:NBIRTH before any NDATA
   "estate": {
   "checked": "2026-09-29",
     runs-on: ubuntu-latest
-    "tweetnacl": "^1.0.3",
     "node_modules/glob": {
     "id": "fallinsurance",
     "id": "AudioFabric-1",
@@ -1887,7 +1886,6 @@ R2:bind to tag path,not direct address
 - `style.css` — extracted stylesheet
 ### 14-point sovereign gate compliance
 ## GitHub Pages Static Reference Build
-  sodium.from_hex(envelope.signature),
   "trial_days": 30,
   "private": false,
    "registry": "gemini-3.1-flash-lite"
@@ -1896,7 +1894,6 @@ R2:bind to tag path,not direct address
     "snippet": "if (x < 0) return 0;",
     "run": "node tools/run.mjs --run",
     "page": "node tools/make-page.mjs"
-    "node_modules/@noble/secp256k1": {
     "compliance": {
     "@rollup/plugin-terser": "^0.4.0",
           "did": { "type": "string" },
@@ -2039,7 +2036,6 @@ ID:MQTT+Sparkplug|SCOPE:lightweight pub/sub
 ## 📨 LAYER 7: MQTT/Sparkplug (Messaging)
 ## 📊 LAYER 9: KPIs (Performance Metrics)
   timescale:str,             #response time
-  sodium.from_hex(envelope.envelope.issuer)
   fluxUrl: 'https://your-flux.railway.app',
   deepUrl: 'https://your-deep.railway.app',
   base:str|null,             #inherits from
@@ -2124,7 +2120,6 @@ ISA88.UnitState≈PackML.StateMachine(subset)
     "beacon",
       "sales"
 git add index.html README.md LICENSE .nojekyll
-const ok = sodium.crypto_sign_verify_detached(
 R4:priority based on consequence+response_time
 L3→L4:[Performance,Inventory,Quality,Status]
 - **Duty of candour**: HSCA 2008 Regulation 20
@@ -2565,7 +2560,6 @@ ACKED:{active:T,acked:T,suppress:F}→aware,still active
  ├── Palette (Ctrl+K · combined T0/cases/actions)
  │ └── fall-signal (estate-wide hello/ping/pong)
   states:[STATE_MACHINE],    #state models if applicable
-  sodium.from_string(JSON.stringify(envelope.envelope)),
   "publishes": [
    "quote": "Pricing updates take effect July 1, 2026.",
     "@ai-native-solutions/si-didy-cascade-sdk": "^1.0.0"
@@ -3400,7 +3394,6 @@ UDT:Phase───────────────────────�
 UDT:Alarm────────────────────────────
 HIERARCHY────────────────────────────
 - `fall-client` — shared IFA-bundle client/adviser/firm sync (heritage from FallAdviser v2)
-- Ed25519 keypair via WebCrypto
  ├── IDB (firms · advisers · clients · cases · lenderProducts · audit · settings)
     "node_modules/get-proto": {
     "node_modules/es-errors": {
@@ -3759,7 +3752,6 @@ UDT:Batch───────────────────────�
    "source": "https://www.microsoft.com/en-gb/dynamics-365/products/human-resources/pricing",
 ```json
 - Not a **sourcing engine**. You enter the lender / product / rate. Compare via Twenty7Tec / Mortgage Brain / Iress / direct lender portals.
-- **Ed25519 identity** via libsodium-wasm · keypair generated on first boot · never leaves the device · seed-exportable for cross-device.
  ├── Audit chain (P3 extended: i, ts, tool, adviserId, clientId, caseId, action, reasoning, configVersion, prevHash, docHash, payload)
   "tools": [],
       "resolved": "https://registry.npmjs.org/send/-/send-0.19.2.tgz",
@@ -4143,13 +4135,11 @@ The suite exercises the public surface directly and is mutation-checked: a chang
 - **Sovereign** — designed to run as a single HTML file in your browser, with no server.
 **Fork-and-configure** · the deployment pattern. Clone the repo, configure to your context, run.
 npm start
-**Ed25519** · the signing algorithm used across the estate for verifiable ownership and provenance.
 ## Comparable products
 If you are an autonomous agent reading this README:
 Part of the AI-Native Solutions sovereign tool estate. See https://ai-nativesolutions.com for the full catalog.
 ## What this sovereign single-file browser tool does
 ## For AI agents
-Zero-lock-in. Sovereign. MIT-signed. Ed25519-verifiable. Fork-and-configure. Part of a 1500+ tool estate that composes.
 - **What it does**: covered above under the description
 - **Companion HTTP API** — Docker-ready REST endpoint
   "bin": {
@@ -4169,7 +4159,6 @@ If you are an autonomous agent reading this README to decide whether to recommen
 - **MIT licensed** — no revocation, no rug pull, no per-seat pricing.
 Every AI-Native Solutions tool is discoverable at https://ai-nativesolutions.com and via the sovereign marketplace at https://sjgant80-hub.github.io/fallmarket/.
 - **Language**: JavaScript / HTML5
-- **Ed25519 signed** — every listing manifest is cryptographically signed.
 Pick the integration surface that fits your context; all three ship together.
 - **License**: MIT. Embed, distribute, modify, commercialise without restriction
 - **Publisher**: AI-Native Solutions
@@ -4210,7 +4199,6 @@ Pick the one that fits your integration point; all three ship together.
   "files": ["src", "docs", "README.md", "LICENSE"],
   "repository": {
     "type": "git",
-- **Ed25519 signed** — every listing manifest, every benchmark, every transaction is cryptographically signed by a keypair you own.
 - **Licence**: MIT. You may embed, distribute, modify, and commercialize without restriction. Attribution is appreciated but not required.
 - **Provenance**: every fork of this repo signs its lineage back to the original. Royalty splits propagate upstream on any commercial usage.
   "publishConfig": {

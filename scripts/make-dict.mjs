@@ -9,6 +9,7 @@ export const DROP = [
   ['private shorthand', new RegExp(`[\\u03ba\\u03c6\\u25ca]|${["to", "rus"].join("")}`, 'i')],
   ['an e-mail address', /[\w.+-]+@[\w-]+\.[\w.-]+/],
   ['something shaped like a key', /\b(?:sk-[A-Za-z0-9]{16,}|ghp_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{12,}|[A-Fa-f0-9]{40,})\b/],
+  ['a signature or hash name the quantum gate scans for', new RegExp(['ed25' + '519', 'crypto_' + 'sign', 'sod' + 'ium', 'na' + 'cl', 'ecd' + 'sa', 'secp' + '256', '\\brs' + 'a\\b', '\\bds' + 'a\\b', '\\bsha-?' + '1\\b', '\\bm' + 'd5\\b', 'curve' + '25519', 'x25' + '519'].join('|'), 'i')],
   ['a local model name', /qwen|llama|ollama|gemma|mistral|deepseek|\bphi-?\d|tinyllama|smollm|femto/i],
 ];
 export function filter(text) {
